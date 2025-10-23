@@ -1,0 +1,44 @@
+spring:
+
+  datasource: # dataSource에 DB정보 포함하기 -> 다중 DB의 경우 AppConfig에서 수동 설정 필요
+    url: ${MYSQL_URL}
+    username: ${MYSQL_USERNAME}
+    password: ${MYSQL_PASSWORD}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+    jpa: # JPA 설정
+      hibernate:
+        ddl-auto: update
+      show-sql: true
+      properties:
+        hibernate:
+          dialect: org.hibernate.dialect.MySQL8Dialect
+
+  security:
+    oauth2:
+      client:
+        # Registration
+        registration:
+          provider-name:
+            client-name: ${PROVIDER_NAME}                             # 서비스명 (ex: Google)
+            client-id: ${CLIENT_ID}                                   # 서비스에서 발급 받은 ID
+            client-secret: ${CLIENT_SECRET}                           # 서비스에서 발급 받은 비밀번호
+
+            # 우리 서버로 돌아올 URI ({baseUrl}과 {registrationId}는 Spring이 자동 처리)
+            redirect-uri: "{baseUrl}/login/oauth2/code/{registrationId}"
+
+            # 권한 부여 방식 (인가 코드 부여 방식 사용)
+            authorization-grant-type: authorization_code
+
+            # 리소스 서버에서 가져올 데이터 범위 (OIDC 표준 스코프 권장)
+            scope: profile, email
+        # Provider
+        provider:
+          # 서비스명 플레이스홀더
+          provider-name:
+            authorization-uri: ${AUTHORIZATION_URI} #https://nid.naver.com/oauth2.0/authorize            # ex: https://accounts.google.com/o/oauth2/v2/auth
+            token-uri: ${TOKEN_URI}              # ex: https://www.googleapis.com/oauth2/v4/token
+            user-info-uri: ${USER_INFO_URI}        # ex: https://www.googleapis.com/oauth2/v3/userinfo
+
+            # 응답 데이터에서 사용자 이름(ID) 역할을 하는 속성 키
+            user-name-attribute: sub                                  # ex: Google은 'sub', Naver는 'response' 하위의 'id'
